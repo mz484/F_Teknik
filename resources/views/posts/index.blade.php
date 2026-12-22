@@ -41,7 +41,7 @@
                     @endforeach
                 </div>
 
-                {{ $posts->links('vendor.pagination.portal') }}
+                {{ $posts->links('vendor.pagination.portal', ['unit' => 'berita']) }}
             @elseif (! $featured)
                 <div class="mt-gutter-lg rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-xl text-center">
                     <span class="material-symbols-outlined text-[40px] text-light-on-surface-variant">search_off</span>

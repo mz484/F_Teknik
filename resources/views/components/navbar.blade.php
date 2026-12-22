@@ -37,13 +37,31 @@
         </nav>
 
         <div class="flex items-center gap-gutter-sm">
-            <a
-                href="{{ route('profile') }}#kontak"
-                class="hidden items-center gap-1 rounded-base bg-light-secondary px-4 py-2 font-label text-label-lg text-light-on-secondary transition-colors duration-state-change hover:bg-light-secondary-container sm:inline-flex"
-            >
-                <span class="material-symbols-outlined text-[18px]">login</span>
-                Masuk Portal
-            </a>
+            @auth
+                <a
+                    href="{{ route('admin.dashboard') }}"
+                    class="hidden items-center gap-1 rounded-base bg-light-secondary px-4 py-2 font-label text-label-lg text-light-on-secondary transition-colors duration-state-change hover:bg-light-secondary-container sm:inline-flex"
+                >
+                    <span class="material-symbols-outlined text-[18px]">dashboard</span>
+                    Dashboard
+                </a>
+
+                <form method="POST" action="{{ route('logout') }}" class="hidden sm:block">
+                    @csrf
+                    <button type="submit" class="inline-flex h-10 items-center gap-1 rounded-base border border-light-primary-container px-3 font-label text-label-md text-light-on-primary-container transition-colors duration-state-change hover:bg-light-primary-container hover:text-light-on-primary">
+                        <span class="material-symbols-outlined text-[18px]">logout</span>
+                        Keluar
+                    </button>
+                </form>
+            @else
+                <a
+                    href="{{ route('login') }}"
+                    class="hidden items-center gap-1 rounded-base bg-light-secondary px-4 py-2 font-label text-label-lg text-light-on-secondary transition-colors duration-state-change hover:bg-light-secondary-container sm:inline-flex"
+                >
+                    <span class="material-symbols-outlined text-[18px]">login</span>
+                    Masuk Portal
+                </a>
+            @endauth
 
             <button
                 type="button"
@@ -84,14 +102,34 @@
                 </a>
             @endforeach
 
-            <a
-                href="{{ route('profile') }}#kontak"
-                @click="open = false"
-                class="mt-gutter-sm mb-gutter-xs flex items-center justify-center gap-1 rounded-base bg-light-secondary px-4 py-2.5 font-label text-label-lg text-light-on-secondary"
-            >
-                <span class="material-symbols-outlined text-[18px]">login</span>
-                Masuk Portal
-            </a>
+            @auth
+                <div class="mt-gutter-sm flex flex-col gap-gutter-sm pb-gutter-xs">
+                    <a
+                        href="{{ route('admin.dashboard') }}"
+                        @click="open = false"
+                        class="flex items-center justify-center gap-1 rounded-base bg-light-secondary px-4 py-2.5 font-label text-label-lg text-light-on-secondary"
+                    >
+                        <span class="material-symbols-outlined text-[18px]">dashboard</span>
+                        Dashboard
+                    </a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="flex w-full items-center justify-center gap-1 rounded-base border border-light-primary px-4 py-2.5 font-label text-label-lg text-light-on-primary-container">
+                            <span class="material-symbols-outlined text-[18px]">logout</span>
+                            Keluar
+                        </button>
+                    </form>
+                </div>
+            @else
+                <a
+                    href="{{ route('login') }}"
+                    @click="open = false"
+                    class="mb-gutter-xs mt-gutter-sm flex items-center justify-center gap-1 rounded-base bg-light-secondary px-4 py-2.5 font-label text-label-lg text-light-on-secondary"
+                >
+                    <span class="material-symbols-outlined text-[18px]">login</span>
+                    Masuk Portal
+                </a>
+            @endauth
         </nav>
     </div>
 </header>

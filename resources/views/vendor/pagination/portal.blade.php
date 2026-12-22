@@ -5,7 +5,7 @@
             <span class="font-label tabular-nums text-light-primary">{{ $paginator->firstItem() }}</span>–<span class="font-label tabular-nums text-light-primary">{{ $paginator->lastItem() }}</span>
             dari
             <span class="font-label tabular-nums text-light-primary">{{ $paginator->total() }}</span>
-            berita
+            {{ $unit ?? 'data' }}
         </p>
 
         <div class="flex items-center gap-1">
