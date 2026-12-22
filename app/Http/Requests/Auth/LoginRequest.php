@@ -19,6 +19,17 @@ class LoginRequest extends FormRequest
     }
 
     /**
+     * PostgreSQL membandingkan teks secara case-sensitive, sedangkan MySQL
+     * umumnya tidak. Normalisasi email agar perilaku login konsisten.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'email' => Str::lower(trim((string) $this->input('email'))),
+        ]);
+    }
+
+    /**
      * @return array<string, array<int, string>>
      */
     public function rules(): array

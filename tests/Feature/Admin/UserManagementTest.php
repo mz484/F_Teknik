@@ -55,6 +55,22 @@ class UserManagementTest extends TestCase
         ]);
     }
 
+    public function test_email_uniqueness_is_case_insensitive(): void
+    {
+        $admin = User::factory()->admin()->create();
+        User::factory()->create(['email' => 'sama@example.com']);
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.store'), [
+                'name' => 'Pengguna Baru',
+                'email' => 'SAMA@example.com',
+                'role' => User::ROLE_EDITOR,
+                'password' => 'password123',
+                'password_confirmation' => 'password123',
+            ])
+            ->assertSessionHasErrors('email');
+    }
+
     public function test_admin_can_update_another_users_role(): void
     {
         $admin = User::factory()->admin()->create();

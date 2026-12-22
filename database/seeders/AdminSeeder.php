@@ -13,7 +13,7 @@ class AdminSeeder extends Seeder
      */
     public function run(): void
     {
-        $email = config('portal.admin.email');
+        $email = str()->lower(trim((string) config('portal.admin.email')));
         $password = config('portal.admin.password');
 
         if (blank($email) || blank($password)) {
