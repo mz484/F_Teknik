@@ -2,23 +2,58 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Concerns\HasSampleData;
+use App\Models\Announcement;
+use App\Models\Facility;
+use App\Models\Laboratory;
+use App\Models\Post;
+use App\Models\Setting;
+use App\Models\StudyProgram;
 use Illuminate\Contracts\View\View;
 
 class HomeController extends Controller
 {
-    use HasSampleData;
-
     public function __invoke(): View
     {
-        $profile = $this->facultyProfile();
-        $posts = $this->posts();
-        $programs = array_slice($this->studyPrograms(), 0, 3);
-        $facilities = array_slice($this->facilities(), 0, 3);
-        $announcements = array_slice($this->announcements(), 0, 3);
+        $featuredPost = Post::query()->published()->latest('published_at')->first();
 
-        $featuredPost = $posts[0];
-        $latestPosts = array_slice($posts, 1, 2);
+        $latestPosts = Post::query()
+            ->published()
+            ->when($featuredPost, fn ($query) => $query->whereKeyNot($featuredPost->id))
+            ->latest('published_at')
+            ->take(2)
+            ->get();
+
+        $announcements = Announcement::query()
+            ->whereNotNull('published_at')
+            ->latest('published_at')
+            ->take(3)
+            ->get();
+
+        $programs = StudyProgram::query()
+            ->withCount('laboratories')
+            ->orderBy('name')
+            ->take(3)
+            ->get();
+
+        $laboratories = Laboratory::query()
+            ->with('studyProgram')
+            ->orderBy('name')
+            ->take(3)
+            ->get();
+
+        $stats = [
+            ['value' => (string) StudyProgram::count(), 'label' => 'Program Studi'],
+            ['value' => (string) Laboratory::count(), 'label' => 'Laboratorium'],
+            ['value' => (string) Facility::count(), 'label' => 'Fasilitas'],
+            ['value' => (string) Post::query()->published()->count(), 'label' => 'Berita Terbit'],
+        ];
+
+        $profile = [
+            'welcome_title' => 'Mempersiapkan Talenta Rekayasa yang Adaptif dan Berintegritas',
+            'welcome_quote' => Setting::getValue('sambutan', 'Selamat datang di portal Fakultas Teknik Universitas Nusantara.'),
+            'vision' => Setting::getValue('visi', ''),
+            'missions' => array_values(array_filter(preg_split('/\r\n|\r|\n/', (string) Setting::getValue('misi', '')))),
+        ];
 
         $slides = [
             [
@@ -27,15 +62,25 @@ class HomeController extends Controller
                 'description' => 'Fakultas Teknik menghadirkan kurikulum mutakhir, riset terapan kolaboratif, dan fasilitas laboratorium berstandar industri bagi mahasiswa serta mitra peneliti.',
                 'primary' => ['label' => 'Jelajahi Fasilitas', 'url' => route('facilities.index')],
                 'secondary' => ['label' => 'Lihat Program Studi', 'url' => route('study-programs.index')],
-                'media' => ['icon' => 'engineering', 'label' => 'Kampus Teknik', 'tone' => 'accent'],
+                'media' => [
+                    'icon' => 'engineering',
+                    'label' => 'Kampus Teknik',
+                    'tone' => 'accent',
+                    'image' => $laboratories->first()?->image_path,
+                ],
             ],
             [
                 'eyebrow' => 'Riset Terapan & Inovasi',
                 'title' => 'Riset yang Menjawab Tantangan Industri dan Masyarakat',
                 'description' => 'Lebih dari 28 laboratorium dan studio mendukung penelitian energi terbarukan, otomasi, infrastruktur cerdas, serta rekayasa material.',
-                'primary' => ['label' => 'Baca Berita Riset', 'url' => route('posts.index')],
+                'primary' => ['label' => 'Baca Berita Terbaru', 'url' => route('posts.index')],
                 'secondary' => ['label' => 'Profil Fakultas', 'url' => route('profile')],
-                'media' => ['icon' => 'science', 'label' => 'Laboratorium Riset', 'tone' => 'primary'],
+                'media' => [
+                    'icon' => 'science',
+                    'label' => 'Laboratorium Riset',
+                    'tone' => 'primary',
+                    'image' => $featuredPost?->image_path,
+                ],
             ],
             [
                 'eyebrow' => 'Kemitraan Akademik & Industri',
@@ -43,18 +88,24 @@ class HomeController extends Controller
                 'description' => 'Program magang, riset bersama, dan kelas praktisi menghubungkan mahasiswa dengan mitra industri, pemerintah, dan komunitas.',
                 'primary' => ['label' => 'Kenali Program Studi', 'url' => route('study-programs.index')],
                 'secondary' => ['label' => 'Hubungi Fakultas', 'url' => route('profile').'#kontak'],
-                'media' => ['icon' => 'hub', 'label' => 'Kolaborasi', 'tone' => 'success'],
+                'media' => [
+                    'icon' => 'hub',
+                    'label' => 'Kolaborasi',
+                    'tone' => 'success',
+                    'image' => null,
+                ],
             ],
         ];
 
         return view('home', compact(
             'profile',
             'programs',
-            'facilities',
+            'laboratories',
             'announcements',
             'featuredPost',
             'latestPosts',
             'slides',
+            'stats',
         ));
     }
 }

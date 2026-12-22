@@ -1,43 +1,39 @@
 @extends('layouts.app')
 
 @section('title', 'Manajemen Pengguna')
-@section('description', 'Kelola akun admin dan editor Fakultas Teknik Universitas Nusantara.')
 
 @section('content')
     <x-page-header
         eyebrow="Area Terbatas"
         title="Manajemen Pengguna"
-        description="Atur peran akses akun admin dan editor fakultas."
-        :breadcrumbs="[['label' => 'Dashboard', 'url' => route('admin.dashboard')], ['label' => 'Manajemen Pengguna']]"
+        description="Kelola akun admin dan editor Fakultas Teknik."
+        :breadcrumbs="[['label' => 'Dashboard', 'url' => route('admin.dashboard')], ['label' => 'Pengguna']]"
     />
 
     <x-admin-nav />
 
     <section class="bg-light-surface-container-low">
         <div class="mx-auto max-w-7xl px-page-margin-mobile py-section-mobile md:px-page-margin md:py-section">
-            @if (session('status'))
-                <div class="mb-gutter-md rounded-base border border-success/30 bg-success-soft px-gutter-md py-2.5 font-body text-body-sm text-on-success-soft">
-                    {{ session('status') }}
-                </div>
-            @endif
+            <x-admin.flash />
 
-            @error('role')
-                <div class="mb-gutter-md rounded-base border border-light-error/30 bg-light-error-container px-gutter-md py-2.5 font-body text-body-sm text-light-on-error-container">
-                    {{ $message }}
-                </div>
-            @enderror
+            <div class="flex flex-col gap-gutter-md lg:flex-row lg:items-center lg:justify-between">
+                <form method="GET" action="{{ route('admin.users.index') }}" class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                    <div class="relative flex items-center">
+                        <span class="material-symbols-outlined pointer-events-none absolute left-3 text-[20px] text-light-on-surface-variant">search</span>
+                        <input type="search" name="q" value="{{ $search }}" placeholder="Cari nama atau email..." class="field-input py-2 pl-10 sm:w-64" aria-label="Cari pengguna">
+                    </div>
+                    <select name="role" class="field-input py-2 sm:w-40" aria-label="Filter peran">
+                        <option value="">Semua Peran</option>
+                        <option value="{{ App\Models\User::ROLE_ADMIN }}" @selected($role === App\Models\User::ROLE_ADMIN)>Admin</option>
+                        <option value="{{ App\Models\User::ROLE_EDITOR }}" @selected($role === App\Models\User::ROLE_EDITOR)>Editor</option>
+                    </select>
+                    <button type="submit" class="btn-secondary px-gutter-md py-2">Terapkan</button>
+                </form>
 
-            <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                    <h2 class="font-headline text-headline-sm text-light-primary">Daftar Pengguna</h2>
-                    <p class="mt-1 font-body text-body-md text-light-on-surface-variant">
-                        Total <span class="font-label tabular-nums text-light-primary">{{ $users->total() }}</span> akun terdaftar.
-                    </p>
-                </div>
-                <span class="inline-flex items-center gap-1 self-start rounded-full bg-accent-soft px-3 py-1 font-label text-label-sm text-on-accent-soft sm:self-auto">
-                    <span class="material-symbols-outlined text-[16px]">lock</span>
-                    Khusus admin
-                </span>
+                <a href="{{ route('admin.users.create') }}" class="btn-primary self-start lg:self-auto">
+                    <span class="material-symbols-outlined text-[18px]">person_add</span>
+                    Tambah Pengguna
+                </a>
             </div>
 
             <div class="mt-gutter-md overflow-hidden rounded-md border border-light-outline-variant bg-light-surface-container-lowest shadow-sm">
@@ -52,7 +48,7 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-light-outline-variant">
-                            @foreach ($users as $user)
+                            @forelse ($users as $user)
                                 <tr class="align-top">
                                     <td class="px-gutter-md py-3">
                                         <div class="flex items-center gap-3">
@@ -71,37 +67,27 @@
                                         </div>
                                     </td>
                                     <td class="px-gutter-md py-3">
-                                        <x-badge :variant="$user->role === App\Models\User::ROLE_ADMIN ? 'accent' : 'neutral'">
-                                            {{ ucfirst($user->role) }}
-                                        </x-badge>
+                                        <x-badge :variant="$user->role === App\Models\User::ROLE_ADMIN ? 'accent' : 'neutral'">{{ ucfirst($user->role) }}</x-badge>
                                     </td>
                                     <td class="whitespace-nowrap px-gutter-md py-3 font-body text-body-sm tabular-nums text-light-on-surface-variant">
                                         {{ $user->created_at->locale('id')->translatedFormat('j M Y') }}
                                     </td>
-                                    <td class="px-gutter-md py-3">
-                                        @if ($user->is(auth()->user()))
-                                            <p class="text-right font-body text-body-sm text-light-on-surface-variant">Akun Anda</p>
-                                        @else
-                                            <form method="POST" action="{{ route('admin.users.role.update', $user) }}" class="flex items-center justify-end gap-2">
+                                    <td class="whitespace-nowrap px-gutter-md py-3 text-right">
+                                        <a href="{{ route('admin.users.edit', $user) }}" class="font-label text-label-md text-light-primary hover:text-light-secondary">Edit</a>
+                                        @if (! $user->is(auth()->user()))
+                                            <form method="POST" action="{{ route('admin.users.destroy', $user) }}" class="ml-2 inline" onsubmit="return confirm('Hapus pengguna ini?')">
                                                 @csrf
-                                                @method('PATCH')
-                                                <label for="role-{{ $user->id }}" class="sr-only">Peran {{ $user->name }}</label>
-                                                <select
-                                                    id="role-{{ $user->id }}"
-                                                    name="role"
-                                                    class="rounded-base border border-light-outline-variant bg-light-surface-container-lowest px-2 py-1.5 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
-                                                >
-                                                    <option value="{{ App\Models\User::ROLE_EDITOR }}" @selected($user->role === App\Models\User::ROLE_EDITOR)>Editor</option>
-                                                    <option value="{{ App\Models\User::ROLE_ADMIN }}" @selected($user->role === App\Models\User::ROLE_ADMIN)>Admin</option>
-                                                </select>
-                                                <button type="submit" class="inline-flex items-center gap-1 rounded-base bg-light-primary px-3 py-1.5 font-label text-label-md text-light-on-primary transition-colors duration-state-change hover:bg-light-primary-container">
-                                                    Simpan
-                                                </button>
+                                                @method('DELETE')
+                                                <button type="submit" class="font-label text-label-md text-light-error hover:opacity-70">Hapus</button>
                                             </form>
                                         @endif
                                     </td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="px-gutter-md py-10 text-center font-body text-body-md text-light-on-surface-variant">Tidak ada pengguna yang cocok.</td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>

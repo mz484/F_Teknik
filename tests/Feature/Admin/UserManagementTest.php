@@ -35,14 +35,38 @@ class UserManagementTest extends TestCase
             ->assertRedirect(route('login'));
     }
 
+    public function test_admin_can_create_an_editor(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.store'), [
+                'name' => 'Editor Baru',
+                'email' => 'editor.baru@example.com',
+                'role' => User::ROLE_EDITOR,
+                'password' => 'password123',
+                'password_confirmation' => 'password123',
+            ])
+            ->assertRedirect(route('admin.users.index'));
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'editor.baru@example.com',
+            'role' => User::ROLE_EDITOR,
+        ]);
+    }
+
     public function test_admin_can_update_another_users_role(): void
     {
         $admin = User::factory()->admin()->create();
         $editor = User::factory()->editor()->create();
 
         $this->actingAs($admin)
-            ->patch(route('admin.users.role.update', $editor), ['role' => User::ROLE_ADMIN])
-            ->assertRedirect();
+            ->put(route('admin.users.update', $editor), [
+                'name' => $editor->name,
+                'email' => $editor->email,
+                'role' => User::ROLE_ADMIN,
+            ])
+            ->assertRedirect(route('admin.users.index'));
 
         $this->assertDatabaseHas('users', [
             'id' => $editor->id,
@@ -56,7 +80,11 @@ class UserManagementTest extends TestCase
         $target = User::factory()->editor()->create();
 
         $this->actingAs($editor)
-            ->patch(route('admin.users.role.update', $target), ['role' => User::ROLE_ADMIN])
+            ->put(route('admin.users.update', $target), [
+                'name' => $target->name,
+                'email' => $target->email,
+                'role' => User::ROLE_ADMIN,
+            ])
             ->assertForbidden();
 
         $this->assertDatabaseHas('users', [
@@ -70,13 +98,40 @@ class UserManagementTest extends TestCase
         $admin = User::factory()->admin()->create();
 
         $this->actingAs($admin)
-            ->patch(route('admin.users.role.update', $admin), ['role' => User::ROLE_EDITOR])
-            ->assertForbidden();
+            ->put(route('admin.users.update', $admin), [
+                'name' => $admin->name,
+                'email' => $admin->email,
+                'role' => User::ROLE_EDITOR,
+            ])
+            ->assertSessionHasErrors('role');
 
         $this->assertDatabaseHas('users', [
             'id' => $admin->id,
             'role' => User::ROLE_ADMIN,
         ]);
+    }
+
+    public function test_admin_cannot_delete_own_account(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->delete(route('admin.users.destroy', $admin))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('users', ['id' => $admin->id]);
+    }
+
+    public function test_admin_can_delete_another_user(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $editor = User::factory()->editor()->create();
+
+        $this->actingAs($admin)
+            ->delete(route('admin.users.destroy', $editor))
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('users', ['id' => $editor->id]);
     }
 
     public function test_role_must_be_one_of_the_allowed_values(): void
@@ -85,7 +140,11 @@ class UserManagementTest extends TestCase
         $editor = User::factory()->editor()->create();
 
         $this->actingAs($admin)
-            ->patch(route('admin.users.role.update', $editor), ['role' => 'superadmin'])
+            ->put(route('admin.users.update', $editor), [
+                'name' => $editor->name,
+                'email' => $editor->email,
+                'role' => 'superadmin',
+            ])
             ->assertSessionHasErrors('role');
 
         $this->assertDatabaseHas('users', [

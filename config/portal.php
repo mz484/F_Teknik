@@ -18,4 +18,20 @@ return [
         'password' => env('ADMIN_PASSWORD'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Identitas & Kontak Fakultas
+    |--------------------------------------------------------------------------
+    |
+    | Informasi institusional yang tidak disimpan di tabel settings.
+    |
+    */
+
+    'faculty' => [
+        'address' => 'Jl. Prof. Dr. Ir. Soetami No. 12, Kampus Terpadu Teknik, Kota Bandung 40352, Jawa Barat',
+        'email' => 'dekanat@ft.univ-nusantara.ac.id',
+        'phone' => '(022) 250-4128',
+        'hours' => 'Senin–Jumat, 08.00–16.00 WIB',
+    ],
+
 ];

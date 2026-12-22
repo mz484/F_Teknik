@@ -47,14 +47,22 @@ class LabSchedule extends Model
         return $this->belongsTo(Laboratory::class);
     }
 
-    public function statusLabel(): string
+    /**
+     * @return array<string, string>
+     */
+    public static function statusLabels(): array
     {
-        return match ($this->status) {
+        return [
+            self::STATUS_PENDING => 'Menunggu',
             self::STATUS_APPROVED => 'Disetujui',
             self::STATUS_REJECTED => 'Ditolak',
             self::STATUS_ONGOING => 'Berlangsung',
             self::STATUS_COMPLETED => 'Selesai',
-            default => 'Menunggu',
-        };
+        ];
+    }
+
+    public function statusLabel(): string
+    {
+        return self::statusLabels()[$this->status] ?? ucfirst($this->status);
     }
 }

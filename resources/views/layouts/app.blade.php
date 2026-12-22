@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'Beranda') | Fakultas Teknik Universitas Nusantara</title>
-    <meta name="description" content="@yield('description', 'Portal informasi Fakultas Teknik Universitas Nusantara: program studi, fasilitas laboratorium, berita, dan pengumuman.')">
+    <title>{{ $__env->yieldContent('title', 'Beranda') }} | Fakultas Teknik Universitas Nusantara</title>
+    <meta name="description" content="{{ $__env->yieldContent('description', 'Portal informasi Fakultas Teknik Universitas Nusantara: program studi, fasilitas laboratorium, berita, dan pengumuman.') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

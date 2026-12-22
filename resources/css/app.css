@@ -239,3 +239,33 @@
         line-height: 1;
     }
 }
+
+@layer components {
+    .field-label {
+        @apply font-label text-label-md text-light-primary;
+    }
+
+    .field-input {
+        @apply w-full rounded-base border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary;
+    }
+
+    .field-error {
+        @apply mt-1 font-body text-body-sm text-light-error;
+    }
+
+    .btn-primary {
+        @apply inline-flex items-center justify-center gap-1 rounded-base bg-light-secondary px-gutter-lg py-2.5 font-label text-label-lg text-light-on-secondary transition-colors duration-state-change hover:bg-light-secondary-container;
+    }
+
+    .btn-secondary {
+        @apply inline-flex items-center justify-center gap-1 rounded-base bg-light-primary px-gutter-lg py-2.5 font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-primary-container;
+    }
+
+    .btn-outline {
+        @apply inline-flex items-center justify-center gap-1 rounded-base border border-light-outline-variant bg-light-surface-container-lowest px-gutter-lg py-2.5 font-label text-label-lg text-light-primary transition-colors duration-state-change hover:bg-light-surface-container-low;
+    }
+
+    .btn-danger {
+        @apply inline-flex items-center justify-center gap-1 rounded-base border border-light-error/40 bg-light-error-container px-gutter-md py-2 font-label text-label-md text-light-on-error-container transition-colors duration-state-change hover:bg-light-error/15;
+    }
+}

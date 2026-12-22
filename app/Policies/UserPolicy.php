@@ -25,11 +25,12 @@ class UserPolicy
     }
 
     /**
-     * Admin tidak boleh mengubah perannya sendiri lewat menu manajemen.
+     * Admin boleh mengubah profil pengguna lain maupun dirinya sendiri.
+     * Perubahan peran akun sendiri dicegah oleh UserRequest.
      */
     public function update(User $user, User $target): bool
     {
-        return $user->isAdmin() && ! $user->is($target);
+        return $user->isAdmin();
     }
 
     public function delete(User $user, User $target): bool

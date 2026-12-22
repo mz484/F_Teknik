@@ -1,17 +1,17 @@
 @extends('layouts.app')
 
 @section('title', 'Profil Fakultas')
-@section('description', 'Profil Fakultas Teknik Universitas Nusantara: sambutan dekan, visi, misi, sejarah, pimpinan, akreditasi, dan kontak.')
+@section('description', 'Profil Fakultas Teknik Universitas Nusantara: sambutan, visi, misi, statistik, dan kontak.')
 
 @section('content')
     <x-page-header
         eyebrow="Tentang Kami"
         title="Profil Fakultas Teknik"
-        description="Mengenal arah, nilai, dan orang-orang yang membangun ekosistem pendidikan teknik Universitas Nusantara."
+        description="Mengenal arah, nilai, dan capaian Fakultas Teknik Universitas Nusantara."
         :breadcrumbs="[['label' => 'Profil Fakultas']]"
     />
 
-    {{-- SAMBUTAN DEKAN --}}
+    {{-- SAMBUTAN --}}
     <section class="bg-light-surface-container-lowest">
         <div class="mx-auto grid max-w-7xl items-center gap-gutter-xl px-page-margin-mobile py-section-mobile md:px-page-margin md:py-section lg:grid-cols-12">
             <div class="lg:col-span-5">
@@ -23,18 +23,10 @@
                 <blockquote class="mt-5 border-l-4 border-accent pl-4 font-body text-body-lg italic text-light-on-surface-variant">
                     “{{ $profile['welcome_quote'] }}”
                 </blockquote>
-                @foreach ($profile['welcome_paragraphs'] as $paragraph)
-                    <p class="mt-4 font-body text-body-md text-light-on-surface-variant">{{ $paragraph }}</p>
-                @endforeach
-                <div class="mt-6 flex items-center gap-gutter-md border-t border-light-outline-variant pt-gutter-md">
-                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-light-primary font-headline text-title-md text-light-on-primary">
-                        {{ $profile['dean_initials'] }}
-                    </span>
-                    <div>
-                        <p class="font-headline text-title-md text-light-primary">{{ $profile['dean_name'] }}</p>
-                        <p class="font-body text-body-sm text-light-on-surface-variant">{{ $profile['dean_role'] }}</p>
-                    </div>
-                </div>
+                <a href="#kontak" class="mt-6 inline-flex items-center gap-1 font-label text-label-lg text-light-secondary transition-colors duration-state-change hover:text-light-secondary-container">
+                    Hubungi fakultas
+                    <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </a>
             </div>
         </div>
     </section>
@@ -50,7 +42,7 @@
                         <span class="material-symbols-outlined text-[24px]">visibility</span>
                     </span>
                     <h3 class="mt-5 font-headline text-headline-sm">Visi</h3>
-                    <p class="mt-3 flex-1 font-body text-body-md text-light-on-primary-container">{{ $profile['vision'] }}</p>
+                    <p class="mt-3 flex-1 font-body text-body-md text-light-on-primary-container">{{ $profile['vision'] ?: 'Visi fakultas belum diatur.' }}</p>
                 </article>
 
                 <article class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg lg:col-span-7">
@@ -58,91 +50,58 @@
                         <span class="material-symbols-outlined text-[24px] text-light-secondary">flag</span>
                         <h3 class="font-headline text-headline-sm text-light-primary">Misi</h3>
                     </div>
-                    <ul class="mt-4 flex flex-col gap-3">
-                        @foreach ($profile['missions'] as $mission)
-                            <li class="flex items-start gap-3">
-                                <span class="material-symbols-outlined mt-0.5 text-[20px] text-light-secondary">check_circle</span>
-                                <span class="font-body text-body-md text-light-on-surface-variant">{{ $mission }}</span>
-                            </li>
-                        @endforeach
-                    </ul>
+                    @if (count($profile['missions']))
+                        <ul class="mt-4 flex flex-col gap-3">
+                            @foreach ($profile['missions'] as $mission)
+                                <li class="flex items-start gap-3">
+                                    <span class="material-symbols-outlined mt-0.5 text-[20px] text-light-secondary">check_circle</span>
+                                    <span class="font-body text-body-md text-light-on-surface-variant">{{ $mission }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @else
+                        <p class="mt-4 font-body text-body-md text-light-on-surface-variant">Misi fakultas belum diatur.</p>
+                    @endif
                 </article>
             </div>
         </div>
     </section>
 
-    {{-- SEJARAH, ANGKA, AKREDITASI --}}
+    {{-- STATISTIK --}}
     <section class="bg-light-surface-container-lowest">
         <div class="mx-auto max-w-7xl px-page-margin-mobile py-section-mobile md:px-page-margin md:py-section">
-            <div class="grid gap-gutter-xl lg:grid-cols-12">
-                <div class="lg:col-span-7">
-                    <p class="font-label text-label-md uppercase tracking-[0.18em] text-light-secondary">Sejarah Singkat</p>
-                    <h2 class="mt-2 font-headline text-headline-lg text-light-primary">Tumbuh bersama kebutuhan rekayasa Indonesia</h2>
-                    @foreach ($profile['history'] as $paragraph)
-                        <p class="mt-4 font-body text-body-lg text-light-on-surface-variant">{{ $paragraph }}</p>
-                    @endforeach
+            <x-section-heading eyebrow="Fakta Singkat" title="Fakultas dalam Angka" description="Data ringkas yang tersimpan pada sistem informasi fakultas." />
 
-                    <div class="mt-gutter-xl grid grid-cols-2 gap-gutter-md sm:grid-cols-4">
-                        @foreach ($profile['stats'] as $stat)
-                            <div class="rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-md">
-                                <p class="font-display text-headline-md tabular-nums text-light-primary">{{ $stat['value'] }}</p>
-                                <p class="font-label text-label-md text-light-on-surface-variant">{{ $stat['label'] }}</p>
-                            </div>
-                        @endforeach
+            <div class="mt-gutter-xl grid grid-cols-2 gap-gutter-md md:grid-cols-4">
+                @foreach ($profile['stats'] as $stat)
+                    <div class="rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-lg">
+                        <p class="font-display text-display-md-mobile tabular-nums text-light-primary">{{ $stat['value'] }}</p>
+                        <p class="mt-1 font-label text-label-md text-light-on-surface-variant">{{ $stat['label'] }}</p>
                     </div>
-                </div>
-
-                <aside class="lg:col-span-5">
-                    <div class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
-                        <div class="flex items-center gap-2">
-                            <span class="material-symbols-outlined text-[24px] text-light-secondary">verified</span>
-                            <h2 class="font-headline text-headline-sm text-light-primary">Akreditasi</h2>
-                        </div>
-                        <dl class="mt-gutter-md divide-y divide-light-outline-variant">
-                            @foreach ($profile['accreditations'] as $accreditation)
-                                <div class="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
-                                    <dt class="font-body text-body-sm text-light-on-surface-variant">{{ $accreditation['label'] }}</dt>
-                                    <dd class="text-right font-label text-label-md text-light-primary">{{ $accreditation['value'] }}</dd>
-                                </div>
-                            @endforeach
-                        </dl>
-                        <a href="{{ route('study-programs.index') }}" class="mt-gutter-md inline-flex w-full items-center justify-center gap-1 rounded-base border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2.5 font-label text-label-md text-light-primary transition-colors duration-state-change hover:bg-light-surface-container-low">
-                            Lihat Program Studi
-                            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
-                        </a>
-                    </div>
-                </aside>
-            </div>
-        </div>
-    </section>
-
-    {{-- PIMPINAN --}}
-    <section class="bg-light-surface-container-low">
-        <div class="mx-auto max-w-7xl px-page-margin-mobile py-section-mobile md:px-page-margin md:py-section">
-            <x-section-heading eyebrow="Tata Kelola" title="Pimpinan Fakultas" description="Struktur pimpinan yang mendukung layanan akademik, sumber daya, dan kemahasiswaan." />
-
-            <div class="mt-gutter-xl grid gap-gutter-md sm:grid-cols-2 lg:grid-cols-4">
-                @foreach ($profile['leaders'] as $leader)
-                    <article class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg text-center transition-shadow duration-state-change hover:shadow-md">
-                        <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-light-primary font-headline text-headline-sm text-light-on-primary">
-                            {{ $leader['initials'] }}
-                        </span>
-                        <h3 class="mt-4 font-headline text-title-md text-light-primary">{{ $leader['name'] }}</h3>
-                        <p class="mt-1 font-body text-body-sm text-light-on-surface-variant">{{ $leader['role'] }}</p>
-                    </article>
                 @endforeach
+            </div>
+
+            <div class="mt-gutter-lg flex flex-wrap gap-gutter-sm">
+                <a href="{{ route('study-programs.index') }}" class="btn-secondary">
+                    <span class="material-symbols-outlined text-[18px]">school</span>
+                    Lihat Program Studi
+                </a>
+                <a href="{{ route('facilities.index') }}" class="btn-outline">
+                    <span class="material-symbols-outlined text-[18px]">science</span>
+                    Lihat Fasilitas
+                </a>
             </div>
         </div>
     </section>
 
     {{-- KONTAK --}}
-    <section id="kontak" class="scroll-mt-24 bg-light-surface-container-lowest">
+    <section id="kontak" class="scroll-mt-24 bg-light-surface-container-low">
         <div class="mx-auto max-w-7xl px-page-margin-mobile py-section-mobile md:px-page-margin md:py-section">
             <x-section-heading eyebrow="Kunjungi Kami" title="Kontak & Lokasi" description="Tim layanan fakultas siap membantu pertanyaan akademik, kerja sama, dan penggunaan laboratorium." />
 
             <div class="mt-gutter-xl grid gap-gutter-lg lg:grid-cols-12">
                 <div class="lg:col-span-5">
-                    <div class="rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-lg">
+                    <div class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg">
                         <dl class="flex flex-col gap-gutter-md">
                             <div class="flex items-start gap-3">
                                 <span class="material-symbols-outlined text-[22px] text-light-secondary">location_on</span>

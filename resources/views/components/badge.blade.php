@@ -6,6 +6,7 @@
         'success' => 'bg-success-soft text-on-success-soft',
         'warning' => 'bg-warning-soft text-on-warning-soft',
         'neutral' => 'bg-light-surface-container text-light-primary',
+        'error' => 'bg-light-error-container text-light-on-error-container',
     ];
 @endphp
 
