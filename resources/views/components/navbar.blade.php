@@ -1,0 +1,97 @@
+@php
+    $navigation = [
+        ['label' => 'Beranda', 'route' => 'home', 'pattern' => 'home'],
+        ['label' => 'Profil', 'route' => 'profile', 'pattern' => 'profile'],
+        ['label' => 'Program Studi', 'route' => 'study-programs.index', 'pattern' => 'study-programs.*'],
+        ['label' => 'Fasilitas', 'route' => 'facilities.index', 'pattern' => 'facilities.*'],
+        ['label' => 'Berita', 'route' => 'posts.index', 'pattern' => 'posts.*'],
+    ];
+@endphp
+
+<header
+    x-data="{ open: false }"
+    class="sticky top-0 z-40 border-b border-light-primary-container bg-light-primary text-light-on-primary shadow-sm"
+>
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-gutter-md px-page-margin-mobile md:h-20 md:px-page-margin">
+        <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-gutter-sm" aria-label="Fakultas Teknik Universitas Nusantara — Beranda">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-base bg-accent text-on-accent">
+                <span class="material-symbols-outlined text-[22px]">engineering</span>
+            </span>
+            <span class="min-w-0">
+                <span class="block truncate font-headline text-title-md font-semibold leading-tight md:text-title-lg">Fakultas Teknik</span>
+                <span class="block truncate font-body text-body-sm text-light-on-primary-container">Universitas Nusantara</span>
+            </span>
+        </a>
+
+        <nav class="hidden items-center gap-gutter-lg lg:flex" aria-label="Navigasi utama">
+            @foreach ($navigation as $item)
+                @php $isActive = request()->routeIs($item['pattern']); @endphp
+                <a
+                    href="{{ route($item['route']) }}"
+                    @if ($isActive) aria-current="page" @endif
+                    class="border-b-2 py-1 font-label text-label-lg transition-colors duration-state-change {{ $isActive ? 'border-accent text-light-on-primary' : 'border-transparent text-light-on-primary-container hover:border-light-on-primary-container hover:text-light-on-primary' }}"
+                >
+                    {{ $item['label'] }}
+                </a>
+            @endforeach
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+            <a
+                href="{{ route('profile') }}#kontak"
+                class="hidden items-center gap-1 rounded-base bg-light-secondary px-4 py-2 font-label text-label-lg text-light-on-secondary transition-colors duration-state-change hover:bg-light-secondary-container sm:inline-flex"
+            >
+                <span class="material-symbols-outlined text-[18px]">login</span>
+                Masuk Portal
+            </a>
+
+            <button
+                type="button"
+                class="flex h-10 w-10 items-center justify-center rounded-base border border-light-primary-container text-light-on-primary transition-colors duration-state-change hover:bg-light-primary-container lg:hidden"
+                @click="open = ! open"
+                :aria-expanded="open.toString()"
+                aria-controls="menu-mobile"
+                aria-label="Buka menu navigasi"
+            >
+                <span class="material-symbols-outlined" x-text="open ? 'close' : 'menu'">menu</span>
+            </button>
+        </div>
+    </div>
+
+    <div
+        id="menu-mobile"
+        x-show="open"
+        x-cloak
+        x-transition:enter="transition duration-surface-enter ease-surface-enter"
+        x-transition:enter-start="opacity-0 -translate-y-2"
+        x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:leave="transition duration-surface-exit ease-surface-exit"
+        x-transition:leave-start="opacity-100 translate-y-0"
+        x-transition:leave-end="opacity-0 -translate-y-2"
+        class="border-t border-light-primary bg-light-primary-container lg:hidden"
+    >
+        <nav class="mx-auto max-w-7xl px-page-margin-mobile py-gutter-sm" aria-label="Navigasi mobile">
+            @foreach ($navigation as $item)
+                @php $isActive = request()->routeIs($item['pattern']); @endphp
+                <a
+                    href="{{ route($item['route']) }}"
+                    @click="open = false"
+                    @if ($isActive) aria-current="page" @endif
+                    class="flex items-center justify-between border-b border-light-primary/60 px-2 py-3 font-label text-label-lg last:border-b-0 {{ $isActive ? 'text-light-on-primary' : 'text-light-on-primary-container' }}"
+                >
+                    {{ $item['label'] }}
+                    <span class="material-symbols-outlined text-[18px] {{ $isActive ? 'text-accent' : '' }}">chevron_right</span>
+                </a>
+            @endforeach
+
+            <a
+                href="{{ route('profile') }}#kontak"
+                @click="open = false"
+                class="mt-gutter-sm mb-gutter-xs flex items-center justify-center gap-1 rounded-base bg-light-secondary px-4 py-2.5 font-label text-label-lg text-light-on-secondary"
+            >
+                <span class="material-symbols-outlined text-[18px]">login</span>
+                Masuk Portal
+            </a>
+        </nav>
+    </div>
+</header>
