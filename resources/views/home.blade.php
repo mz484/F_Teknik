@@ -114,7 +114,7 @@
         <div class="mx-auto max-w-7xl px-page-margin-mobile py-section-mobile md:px-page-margin md:py-section">
             <div class="grid items-center gap-gutter-xl lg:grid-cols-12">
                 <div class="lg:col-span-5">
-                    <x-media icon="school" label="Dekan FT" tone="surface" ratio="aspect-[4/3]" class="rounded-md border border-light-outline-variant" />
+                    <x-media icon="school" label="Dekan FT" tone="surface" image="/images/design/dekan.jpg" alt="Dekan Fakultas Teknik" ratio="aspect-[4/3]" class="rounded-md border border-light-outline-variant" />
                 </div>
 
                 <div class="lg:col-span-7">
@@ -170,7 +170,7 @@
     </section>
 
     {{-- PROGRAM STUDI --}}
-    <section class="bg-light-surface-container-lowest">
+    <section id="program-studi" class="bg-light-surface-container-low border-y border-light-outline-variant">
         <div class="mx-auto max-w-7xl px-page-margin-mobile py-section-mobile md:px-page-margin md:py-section">
             <x-section-heading
                 eyebrow="Akademik"
@@ -193,14 +193,14 @@
     </section>
 
     {{-- LABORATORIUM --}}
-    <section class="bg-light-surface-container-low">
+    <section id="laboratorium" class="bg-light-surface">
         <div class="mx-auto max-w-7xl px-page-margin-mobile py-section-mobile md:px-page-margin md:py-section">
             <x-section-heading
                 eyebrow="Infrastruktur Riset"
                 title="Fasilitas & Laboratorium Unggulan"
                 description="Ruang riset dan peralatan berstandar industri yang terbuka bagi mahasiswa, dosen, dan mitra peneliti."
-                :href="route('facilities.index')"
-                link-label="Lihat Semua Fasilitas"
+                :href="route('laboratories.index')"
+                link-label="Lihat Semua Laboratorium"
             />
 
             @if ($laboratories->isNotEmpty())
@@ -244,7 +244,7 @@
                     @endif
                 </div>
 
-                <aside class="lg:col-span-4">
+                <aside id="pengumuman" class="lg:col-span-4">
                     <div class="flex items-center justify-between gap-gutter-md">
                         <div>
                             <p class="font-label text-label-md uppercase tracking-[0.18em] text-light-secondary">Informasi Resmi</p>
@@ -257,7 +257,7 @@
                         @forelse ($announcements as $announcement)
                             <article class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md transition-shadow duration-state-change hover:shadow-sm">
                                 <div class="flex items-center justify-between gap-2">
-                                    <x-badge variant="neutral">Pengumuman</x-badge>
+                                    <x-badge variant="{{ $announcement->is_important ? 'accent' : 'neutral' }}">{{ $announcement->is_important ? 'Penting' : 'Pengumuman' }}</x-badge>
                                     <time datetime="{{ $announcement->published_at?->toDateString() }}" class="font-body text-body-sm tabular-nums text-light-on-surface-variant">
                                         {{ $announcement->published_at?->locale('id')->translatedFormat('j M Y') }}
                                     </time>

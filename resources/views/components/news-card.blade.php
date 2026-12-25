@@ -5,12 +5,13 @@
     $date = $post->published_at?->locale('id')->translatedFormat('j F Y') ?? 'Belum terbit';
     $shortDate = $post->published_at?->locale('id')->translatedFormat('j M Y') ?? 'Draf';
     $excerpt = str()->limit(strip_tags($post->content), $variant === 'featured' ? 180 : 120);
+    $image = $post->image_path ?: '/images/design/berita-robotika.jpg';
 @endphp
 
 @if ($variant === 'featured')
     <article class="group overflow-hidden rounded-md border border-light-outline-variant bg-light-surface-container-lowest shadow-sm transition-shadow duration-state-change hover:shadow-md">
         <a href="{{ $url }}" class="block" tabindex="-1" aria-hidden="true">
-            <x-media :image="$post->image_path" icon="newspaper" label="Berita" ratio="aspect-[16/9]" :alt="$post->title" />
+            <x-media :image="$image" icon="newspaper" label="Berita" ratio="aspect-[16/9]" :alt="$post->title" />
         </a>
         <div class="p-gutter-lg">
             <div class="flex flex-wrap items-center gap-gutter-sm">
@@ -30,7 +31,7 @@
 @elseif ($variant === 'horizontal')
     <article class="group grid gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md transition-shadow duration-state-change hover:shadow-md sm:grid-cols-[150px_1fr]">
         <a href="{{ $url }}" class="overflow-hidden rounded-base" tabindex="-1" aria-hidden="true">
-            <x-media :image="$post->image_path" icon="newspaper" label="Berita" ratio="aspect-[16/10] sm:h-full sm:aspect-auto" :alt="$post->title" />
+            <x-media :image="$image" icon="newspaper" label="Berita" ratio="aspect-[16/10] sm:h-full sm:aspect-auto" :alt="$post->title" />
         </a>
         <div class="flex min-w-0 flex-col">
             <div class="flex flex-wrap items-center gap-2">
@@ -50,7 +51,7 @@
 @else
     <article class="group flex h-full flex-col overflow-hidden rounded-md border border-light-outline-variant bg-light-surface-container-lowest transition-shadow duration-state-change hover:shadow-md">
         <a href="{{ $url }}" class="block" tabindex="-1" aria-hidden="true">
-            <x-media :image="$post->image_path" icon="newspaper" label="Berita" ratio="aspect-[16/10]" :alt="$post->title" />
+            <x-media :image="$image" icon="newspaper" label="Berita" ratio="aspect-[16/10]" :alt="$post->title" />
         </a>
         <div class="flex flex-1 flex-col p-gutter-lg">
             <div class="flex flex-wrap items-center gap-2">

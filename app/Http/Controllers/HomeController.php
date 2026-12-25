@@ -60,13 +60,13 @@ class HomeController extends Controller
                 'eyebrow' => 'Terakreditasi Unggul & Internasional IABEE',
                 'title' => 'Mencetak Insinyur Inovatif untuk Masa Depan Berkelanjutan',
                 'description' => 'Fakultas Teknik menghadirkan kurikulum mutakhir, riset terapan kolaboratif, dan fasilitas laboratorium berstandar industri bagi mahasiswa serta mitra peneliti.',
-                'primary' => ['label' => 'Jelajahi Fasilitas', 'url' => route('facilities.index')],
+                'primary' => ['label' => 'Jelajahi Laboratorium', 'url' => route('laboratories.index')],
                 'secondary' => ['label' => 'Lihat Program Studi', 'url' => route('study-programs.index')],
                 'media' => [
                     'icon' => 'engineering',
                     'label' => 'Kampus Teknik',
                     'tone' => 'accent',
-                    'image' => $laboratories->first()?->image_path,
+                    'image' => '/images/design/hero-kampus.jpg',
                 ],
             ],
             [
@@ -79,7 +79,7 @@ class HomeController extends Controller
                     'icon' => 'science',
                     'label' => 'Laboratorium Riset',
                     'tone' => 'primary',
-                    'image' => $featuredPost?->image_path,
+                    'image' => $laboratories->first()?->displayImage() ?? '/images/design/lab-komputasi-cerdas.jpg',
                 ],
             ],
             [
@@ -92,7 +92,7 @@ class HomeController extends Controller
                     'icon' => 'hub',
                     'label' => 'Kolaborasi',
                     'tone' => 'success',
-                    'image' => null,
+                    'image' => $featuredPost?->image_path ?: '/images/design/berita-robotika.jpg',
                 ],
             ],
         ];

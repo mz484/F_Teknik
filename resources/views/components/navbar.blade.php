@@ -1,10 +1,10 @@
 @php
     $navigation = [
         ['label' => 'Beranda', 'route' => 'home', 'pattern' => 'home'],
-        ['label' => 'Profil', 'route' => 'profile', 'pattern' => 'profile'],
         ['label' => 'Program Studi', 'route' => 'study-programs.index', 'pattern' => 'study-programs.*'],
-        ['label' => 'Fasilitas', 'route' => 'facilities.index', 'pattern' => 'facilities.*'],
+        ['label' => 'Laboratorium', 'route' => 'laboratories.index', 'pattern' => 'laboratories.*'],
         ['label' => 'Berita', 'route' => 'posts.index', 'pattern' => 'posts.*'],
+        ['label' => 'Pengumuman', 'url' => route('home') . '#pengumuman', 'pattern' => null],
     ];
 @endphp
 
@@ -19,15 +19,18 @@
             </span>
             <span class="min-w-0">
                 <span class="block truncate font-headline text-title-md font-semibold leading-tight md:text-title-lg">Fakultas Teknik</span>
-                <span class="block truncate font-body text-body-sm text-light-on-primary-container">Universitas Nusantara</span>
+                <span class="block truncate font-body text-body-sm text-light-on-primary-container">Univ. Nusantara</span>
             </span>
         </a>
 
         <nav class="hidden items-center gap-gutter-lg lg:flex" aria-label="Navigasi utama">
             @foreach ($navigation as $item)
-                @php $isActive = request()->routeIs($item['pattern']); @endphp
+                @php
+                    $isActive = ! empty($item['pattern']) && request()->routeIs($item['pattern']);
+                    $href = $item['url'] ?? route($item['route']);
+                @endphp
                 <a
-                    href="{{ route($item['route']) }}"
+                    href="{{ $href }}"
                     @if ($isActive) aria-current="page" @endif
                     class="border-b-2 py-1 font-label text-label-lg transition-colors duration-state-change {{ $isActive ? 'border-accent text-light-on-primary' : 'border-transparent text-light-on-primary-container hover:border-light-on-primary-container hover:text-light-on-primary' }}"
                 >
@@ -90,9 +93,12 @@
     >
         <nav class="mx-auto max-w-7xl px-page-margin-mobile py-gutter-sm" aria-label="Navigasi mobile">
             @foreach ($navigation as $item)
-                @php $isActive = request()->routeIs($item['pattern']); @endphp
+                @php
+                    $isActive = ! empty($item['pattern']) && request()->routeIs($item['pattern']);
+                    $href = $item['url'] ?? route($item['route']);
+                @endphp
                 <a
-                    href="{{ route($item['route']) }}"
+                    href="{{ $href }}"
                     @click="open = false"
                     @if ($isActive) aria-current="page" @endif
                     class="flex items-center justify-between border-b border-light-primary/60 px-2 py-3 font-label text-label-lg last:border-b-0 {{ $isActive ? 'text-light-on-primary' : 'text-light-on-primary-container' }}"

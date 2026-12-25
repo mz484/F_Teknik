@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LaboratoryController as PublicLaboratoryController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StudyProgramController;
@@ -27,6 +28,8 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('/profil', [ProfileController::class, 'index'])->name('profile');
 Route::get('/program-studi', [StudyProgramController::class, 'index'])->name('study-programs.index');
 Route::get('/fasilitas', [FacilityController::class, 'index'])->name('facilities.index');
+Route::get('/laboratorium', [PublicLaboratoryController::class, 'index'])->name('laboratories.index');
+Route::get('/laboratorium/{laboratory}', [PublicLaboratoryController::class, 'show'])->name('laboratories.show');
 Route::get('/berita', [PostController::class, 'index'])->name('posts.index');
 Route::get('/berita/{post}', [PostController::class, 'show'])->name('posts.show');
 

@@ -15,9 +15,12 @@
         'success' => 'bg-gradient-to-br from-success to-[#0b5c2c] text-light-on-success',
     ];
 
-    $imageUrl = $image
-        ? \Illuminate\Support\Facades\Storage::disk(config('filesystems.default'))->url($image)
-        : null;
+    $imageUrl = null;
+    if ($image) {
+        $imageUrl = str_starts_with($image, 'http://') || str_starts_with($image, 'https://') || str_starts_with($image, '/')
+            ? $image
+            : \Illuminate\Support\Facades\Storage::disk(config('filesystems.default'))->url($image);
+    }
 @endphp
 
 <div {{ $attributes->class(['relative overflow-hidden', $ratio, $tones[$tone] ?? $tones['primary']]) }}>
